@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sarvinoz — 1 Yillik Muhabbat Maktubi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #0d1630 0%, #060a17 45%, #010206 100%);
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    img.emoji {
+      height: 1.15em;
+      width: 1.15em;
+      margin: 0 0.08em;
+      vertical-align: -0.18em;
+      display: inline-block;
+    }
+
+    /* Fullscreen Canvases */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #skyCanvas { z-index: 1; }
+    #snowCanvas { z-index: 25; }
+    #galaxyCanvas { z-index: 10; pointer-events: auto; cursor: pointer; opacity: 0; transition: opacity 1s ease; }
+    #galaxyCanvas.visible { opacity: 1; }
+
+    /* Stages */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      padding: 20px;
+      transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s ease;
+    }
+
+    .stage.hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+      transform: scale(0.96);
+    }
+
+    /* STAGE 1: ENVELOPE */
+    .intro-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: #fff;
+      text-shadow: 0 0 20px rgba(244, 114, 182, 0.55);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .intro-sub {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 36px;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 280px;
+      height: 190px;
+      cursor: pointer;
+      transition: transform 0.35s ease;
+      filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.75));
+    }
+
+    .envelope-wrap:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #f8efe6 0%, #e7d7c7 100%);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 110px;
+      background: linear-gradient(180deg, #efe2d4 0%, #dcc8b3 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .envelope-wrap.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(0deg, #e5d2bf 0%, #f1e4d6 100%);
+      clip-path: polygon(0 100%, 0 10%, 50% 55%, 100% 10%, 100% 100%);
+      z-index: 2;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #be123c, #7f1d1d 70%, #450a0a 100%);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      color: #fde68a;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      border: 2px solid rgba(253, 230, 138, 0.35);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .envelope-wrap.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    .tap-hint {
+      margin-top: 28px;
+      font-size: 0.9rem;
+      color: #f9a8d4;
+      letter-spacing: 0.5px;
+      animation: pulseText 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.65; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    /* STAGE 2: LETTER */
+    .letter-card {
+      position: relative;
+      width: min(94vw, 560px);
+      max-height: 78vh;
+      background: linear-gradient(160deg, #fffaf3 0%, #f8efe4 55%, #f2e4d5 100%);
+      color: #2c1e16;
+      border-radius: 18px;
+      padding: 28px 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.5);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d6bfa9 transparent;
+    }
+
+    .letter-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139, 94, 60, 0.14), transparent);
+      pointer-events: none;
+    }
+
+    .letter-header {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.75rem, 5vw, 2.2rem);
+      font-weight: 700;
+      color: #9f1239;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .letter-body {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.28rem, 3.8vw, 1.48rem);
+      line-height: 1.58;
+      color: #2d1f18;
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    .letter-signature {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.45rem, 4.2vw, 1.75rem);
+      font-weight: 700;
+      color: #881337;
+      text-align: right;
+      margin-top: 20px;
+    }
+
+    .continue-btn {
+      margin-top: 18px;
+      padding: 13px 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(90deg, #be123c 0%, #e11d48 50%, #f43f5e 100%);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .continue-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(225, 29, 72, 0.6);
+    }
+
+    /* STAGE 3: GALAXY & PORTRAIT OVERLAY */
+    #stage3 {
+      pointer-events: none;
+      justify-content: flex-end;
+      padding-bottom: 42px;
+    }
+
+    .portrait-caption {
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+    }
+
+    .portrait-name {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.1rem, 7vw, 3.3rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .portrait-sub {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+      color: #f9a8d4;
+      margin-top: 4px;
+    }
+
+    .galaxy-hint {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: rgba(226, 232, 240, 0.78);
+      letter-spacing: 0.3px;
+    }
+
+    /* Burst emojis */
+    .burst-emoji {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      font-size: 26px;
+      animation: burstFly 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstFly {
+      0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Night Sky & Twinkling Stars -->
+  <canvas id="skyCanvas"></canvas>
+
+  <!-- 3D Spiral Galaxy & Scanline Portrait Canvas -->
+  <canvas id="galaxyCanvas"></canvas>
+
+  <!-- Continuous 6-sided Snowflakes & Bottom Snowdrift -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- STAGE 1: Sealed Envelope -->
+  <div id="stage1" class="stage">
+    <div class="intro-title">Sarvinoz uchun ❤️</div>
+    <div class="intro-sub">Maxsus 1 yillik muhabbat maktubi</div>
+
+    <div id="envelope" class="envelope-wrap" role="button" aria-label="Konvertni ochish">
+      <div class="envelope-body"></div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">S</div>
+    </div>
+
+    <div class="tap-hint">Ochish uchun konvert ustiga bosing</div>
+  </div>
+
+  <!-- STAGE 2: Handwritten Love Letter -->
+  <div id="stage2" class="stage hidden">
+    <div class="letter-card">
+      <div class="letter-header">Sevgilim, Sarvinoz ❤️</div>
+      <div class="letter-body">Tanishganimiz va munosabatimiz 1 yilga yetgani bilan sani chin qalbimdan tabriklayman…❤️‍🔥. 1 yil oz muddat emas, biz shu kunga yetguncha juda koʻp tortishdik, bir birimizdan kop martta hafa boʻldik, lekn baribir bir birimizdan voz kechmadik va bu haqiqiy muhabbat ramzidir..! San bilan har bir oʻtkazgan vaqtim mani bu hayotda baxtni his qilishimga sababchi boʻldi. Sanga katta raxmat sarvinozim, san mani bu zerkarli hayotimga mano olib kirding va oʻzingni mehring bilan hayotimni gullarga va quvonchga toʻldirding..❤️. Shu paytgacha man sani baxtli qilishga harakat qilb keldm va umrimizni oxrigachaxam man bu ishdan toxtamiman. InshaAlloh sani dunyodagi eng baxtli inson qilaman, biz eng baxtli oila boʻlamiz kelajakda..🍃. Ikalamizgaham baxt va saodat, kelajakda oila qurushlik baxtiga erishishlikni va eng muhimi bir-birimizga boʻlgan goʻzal muhabbatimiz xech qachon soʻnib qolmasligini, aksincha bundan keyn kundan kunga oshib ketishini tilab qolaman..💞. San dunyodagi eng goʻzal, odobli va fitratli qizsan. Ilohim, Allohim ikkimizni kelajakda xam birga qilsin, taqdirlarimizni bir-biriga bogʻlasin 🤍. Eng goʻzal tilaklarim faqat san uchun asalim..💕. InshaAlloh biz barcha maqsad va orzularimizga erishamz❣️, ikalamiz birgalikda barcha ishlarni chiki chiki qilb tashemz..😅. Yagonam, hayotim mazmuni, man uchun doyim oʻzingni asrab avaylab yur, havo sovib ketdi issiqroq kiyinib yurish esingdan chiqmasin. Așkim, yana bir bor sani tabriklayman..! Doyim baxtimga sogʻ va omon boʻlgin, kelajakda barcha maqsad va orzularingga erishgin. Doym faqat man uchun shunde goʻzal va mehribon inson boʻlib yurgin. Man yaxshi va yomon kunlaringda doyim san bilan birga boʻlaman inshaAlloh..! Sarvinozim, sani judayam qattiq sevaman, san mani oʻzinga telbalarcha oshiq qilgansan..❤️.❤️‍🩹. Ilohim bugungi kunimiz hayotimizdagi eng zoʻr kun boʻlsin.💜🩷 I love you my soulmate🔥❤️❤️‍🔥..!</div>
+      <div class="letter-signature">Doim seniki, Abdumajid</div>
+    </div>
+    <button id="continueBtn" class="continue-btn">Davom etish ✨</button>
+  </div>
+
+  <!-- STAGE 3: Galaxy Caption -->
+  <div id="stage3" class="stage hidden">
+    <div class="portrait-caption">
+      <div class="portrait-name">Sarvinoz</div>
+      <div class="portrait-sub">My love ❤️</div>
+      <div id="galaxyHint" class="galaxy-hint">Galaktika ustiga bir marta bosing ✨</div>
+    </div>
+  </div>
+
+  <script>
+    // Apply iPhone-style crisp emojis (Twemoji)
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.twemoji) {
+        twemoji.parse(document.body, { folder: 'svg', ext: '.svg' });
+      }
+    });
+
+    const PORTRAIT_SRC = './couple.jpg';
+    const PORTRAIT_CONTRAST = 1.20;
+
+    // ─────────────────────────────────────────────
+    // 1. NIGHT SKY & TWINKLING STARS
+    // ─────────────────────────────────────────────
+    const skyCanvas = document.getElementById('skyCanvas');
+    const skyCtx = skyCanvas.getContext('2d');
+    let stars = [];
+    let shootingStars = [];
+
+    function resizeSky() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.min(220, Math.floor((window.innerWidth * window.innerHeight) / 4800)) }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: Math.random() * skyCanvas.height,
+        r: Math.random() * 1.45 + 0.35,
+        alpha: Math.random() * 0.75 + 0.25,
+        speed: Math.random() * 0.018 + 0.004,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function maybeSpawnShootingStar() {
+      if (Math.random() < 0.0045 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * skyCanvas.width * 0.8,
+          y: Math.random() * skyCanvas.height * 0.35,
+          vx: 5 + Math.random() * 4,
+          vy: 2.2 + Math.random() * 2,
+          life: 1
+        });
+      }
+    }
+
+    function drawSky(t) {
+      skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+      // Soft midnight nebula glows
+      const g1 = skyCtx.createRadialGradient(
+        skyCanvas.width * 0.25, skyCanvas.height * 0.3, 10,
+        skyCanvas.width * 0.25, skyCanvas.height * 0.3, skyCanvas.width * 0.45
+      );
+      g1.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+      g1.addColorStop(1, 'transparent');
+      skyCtx.fillStyle = g1;
+      skyCtx.fillRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+      const g2 = skyCtx.createRadialGradient(
+        skyCanvas.width * 0.78, skyCanvas.height * 0.65, 10,
+        skyCanvas.width * 0.78, skyCanvas.height * 0.65, skyCanvas.width * 0.42
+      );
+      g2.addColorStop(0, 'rgba(192, 132, 252, 0.08)');
+      g2.addColorStop(1, 'transparent');
+      skyCtx.fillStyle = g2;
+      skyCtx.fillRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+      // Stars
+      for (const s of stars) {
+        const twinkle = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+        skyCtx.fillStyle = `rgba(241, 245, 249, ${s.alpha * twinkle})`;
+        skyCtx.beginPath();
+        skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        skyCtx.fill();
+      }
+
+      // Shooting stars
+      maybeSpawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        skyCtx.strokeStyle = `rgba(255, 255, 255, ${st.life * 0.8})`;
+        skyCtx.lineWidth = 1.6;
+        skyCtx.beginPath();
+        skyCtx.moveTo(st.x, st.y);
+        skyCtx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+        skyCtx.stroke();
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.025;
+        if (st.life <= 0) shootingStars.splice(i, 1);
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // 2. 6-SIDED SNOWFLAKES & ACCUMULATING SNOWDRIFT
+    // ─────────────────────────────────────────────
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+    let snowHeightMap = [];
+    const driftStep = 6;
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const cols = Math.ceil(snowCanvas.width / driftStep) + 2;
+      snowHeightMap = new Array(cols).fill(0);
+      flakes = Array.from({ length: Math.min(85, Math.floor(snowCanvas.width / 14)) }, () => createFlake(true));
+    }
+
+    function createFlake(randomY = false) {
+      return {
+        x: Math.random() * snowCanvas.width,
+        y: randomY ? Math.random() * snowCanvas.height : -16,
+        r: Math.random() * 4.5 + 3.2,
+        vy: Math.random() * 0.9 + 0.55,
+        vx: (Math.random() - 0.5) * 0.55,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.025,
+        alpha: Math.random() * 0.5 + 0.45
+      };
+    }
+
+    function drawSnowflakeShape(ctx, x, y, r, rot, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = `rgba(241, 245, 249, ${alpha})`;
+      ctx.lineWidth = Math.max(0.8, r * 0.16);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.moveTo(0, -r * 0.55);
+        ctx.lineTo(-r * 0.28, -r * 0.78);
+        ctx.moveTo(0, -r * 0.55);
+        ctx.lineTo(r * 0.28, -r * 0.78);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+      // Accumulating snowdrift at bottom
+      const maxDrift = Math.min(48, snowCanvas.height * 0.08);
+      snowCtx.fillStyle = 'rgba(241, 245, 249, 0.88)';
+      snowCtx.beginPath();
+      snowCtx.moveTo(0, snowCanvas.height);
+      for (let i = 0; i < snowHeightMap.length; i++) {
+        const x = i * driftStep;
+        const y = snowCanvas.height - snowHeightMap[i];
+        snowCtx.lineTo(x, y);
+      }
+      snowCtx.lineTo(snowCanvas.width, snowCanvas.height);
+      snowCtx.closePath();
+      snowCtx.fill();
+
+      // Update & draw falling flakes
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.x += f.vx + Math.sin(f.y * 0.015) * 0.25;
+        f.y += f.vy;
+        f.rot += f.vrot;
+
+        if (f.x < -20) f.x = snowCanvas.width + 20;
+        if (f.x > snowCanvas.width + 20) f.x = -20;
+
+        const col = Math.max(0, Math.min(snowHeightMap.length - 1, Math.floor(f.x / driftStep)));
+        const groundY = snowCanvas.height - snowHeightMap[col];
+
+        if (f.y >= groundY - 2) {
+          if (snowHeightMap[col] < maxDrift) {
+            snowHeightMap[col] += 0.45;
+            if (col > 0) snowHeightMap[col - 1] += 0.22;
+            if (col < snowHeightMap.length - 1) snowHeightMap[col + 1] += 0.22;
+          }
+          flakes[i] = createFlake(false);
+        } else {
+          drawSnowflakeShape(snowCtx, f.x, f.y, f.r, f.rot, f.alpha);
+        }
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // 3. 3D SPIRAL GALAXY & SCANLINE PORTRAIT
+    // ─────────────────────────────────────────────
+    const galaxyCanvas = document.getElementById('galaxyCanvas');
+    const gCtx = galaxyCanvas.getContext('2d');
+    const PARTICLE_COUNT = 10500;
+    let particles = [];
+    let isPortraitMode = false;
+    let galaxyActive = false;
+    let galaxyAngle = 0;
+
+    function resizeGalaxy() {
+      galaxyCanvas.width = window.innerWidth;
+      galaxyCanvas.height = window.innerHeight;
+      if (particles.length > 0) {
+        buildPortraitTargets();
+      }
+    }
+
+    function initGalaxyParticles() {
+      particles = [];
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const arm = i % 4;
+        const radius = Math.pow(Math.random(), 0.72);
+        const spin = radius * 4.8 + arm * (Math.PI / 2);
+        const spread = (Math.random() - 0.5) * 0.45 * (1 - radius * 0.4);
+        const angle = spin + spread;
+        const z = (Math.random() - 0.5) * 0.24 * (1 - radius * 0.5);
+
+        particles.push({
+          gx: Math.cos(angle) * radius,
+          gy: Math.sin(angle) * radius * 0.55,
+          gz: z,
+          px: (Math.random() - 0.5) * 40,
+          py: (Math.random() - 0.5) * 40,
+          x: Math.random() * galaxyCanvas.width,
+          y: Math.random() * galaxyCanvas.height,
+          len: 1.5,
+          brightness: Math.random() * 0.65 + 0.35
+        });
+      }
+    }
+
+    function applyContrast(gray, contrast = PORTRAIT_CONTRAST) {
+      const factor = (259 * (contrast * 100 + 255)) / (255 * (259 - contrast * 100));
+      return Math.max(0, Math.min(255, factor * (gray - 128) + 128));
+    }
+
+    function buildHeartFallbackTargets() {
+      const cx = galaxyCanvas.width / 2;
+      const cy = galaxyCanvas.height * 0.44;
+      const scale = Math.min(galaxyCanvas.width, galaxyCanvas.height) * 0.0145;
+      for (let i = 0; i < particles.length; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random());
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        particles[i].px = cx + hx * scale * r;
+        particles[i].py = cy + hy * scale * r;
+        particles[i].len = 2.0 + r * 1.4;
+        particles[i].brightness = 0.45 + 0.55 * (1 - r * 0.4);
+      }
+    }
+
+    function buildPortraitTargets() {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        const targetW = 140;
+        const aspect = img.height / img.width;
+        const targetH = Math.round(targetW * aspect);
+        off.width = targetW;
+        off.height = targetH;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, targetW, targetH);
+
+        let data;
+        try {
+          data = octx.getImageData(0, 0, targetW, targetH).data;
+        } catch (e) {
+          buildHeartFallbackTargets();
+          return;
+        }
+
+        const samples = [];
+        for (let y = 0; y < targetH; y++) {
+          for (let x = 0; x < targetW; x++) {
+            const idx = (y * targetW + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+            const c = applyContrast(gray, PORTRAIT_CONTRAST);
+            if (c > 28) {
+              samples.push({
+                nx: (x / targetW) - 0.5,
+                ny: (y / targetH) - 0.5,
+                b: c / 255
+              });
+            }
+          }
+        }
+
+        if (samples.length < 100) {
+          buildHeartFallbackTargets();
+          return;
+        }
+
+        const cx = galaxyCanvas.width / 2;
+        const cy = galaxyCanvas.height * 0.43;
+        const maxH = Math.min(galaxyCanvas.height * 0.62, 520);
+        const maxW = Math.min(galaxyCanvas.width * 0.86, maxH / aspect);
+        const drawW = Math.min(maxW, maxH / aspect);
+        const drawH = drawW * aspect;
+
+        for (let i = 0; i < particles.length; i++) {
+          const s = samples[i % samples.length];
+          particles[i].px = cx + s.nx * drawW + (Math.random() - 0.5) * 1.4;
+          particles[i].py = cy + s.ny * drawH + (Math.random() - 0.5) * 1.1;
+          particles[i].len = 1.6 + s.b * 3.8;
+          particles[i].brightness = 0.25 + s.b * 0.75;
+        }
+      };
+      img.onerror = () => buildHeartFallbackTargets();
+      img.src = `${PORTRAIT_SRC}?v=1`;
+    }
+
+    function drawGalaxy() {
+      if (!galaxyActive) return;
+      gCtx.clearRect(0, 0, galaxyCanvas.width, galaxyCanvas.height);
+
+      const cx = galaxyCanvas.width / 2;
+      const cy = galaxyCanvas.height * 0.45;
+      const radiusScale = Math.min(galaxyCanvas.width, galaxyCanvas.height) * 0.38;
+      galaxyAngle += 0.0028;
+
+      const cosA = Math.cos(galaxyAngle);
+      const sinA = Math.sin(galaxyAngle);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let tx, ty;
+
+        if (isPortraitMode) {
+          tx = p.px;
+          ty = p.py;
+        } else {
+          const rx = p.gx * cosA - p.gy * sinA;
+          const ry = p.gx * sinA + p.gy * cosA;
+          const perspective = 1 / (1 + p.gz * 0.8);
+          tx = cx + rx * radiusScale * perspective;
+          ty = cy + ry * radiusScale * perspective;
+        }
+
+        p.x += (tx - p.x) * 0.075;
+        p.y += (ty - p.y) * 0.075;
+
+        const alpha = p.brightness;
+        gCtx.fillStyle = `rgba(241, 245, 249, ${alpha})`;
+        if (isPortraitMode) {
+          gCtx.fillRect(p.x, p.y, p.len, 1.35);
+        } else {
+          gCtx.fillRect(p.x, p.y, 1.8, 1.8);
+        }
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // 4. INTERACTIONS & BURST
+    // ─────────────────────────────────────────────
+    function spawnEmojiBurst(cx, cy) {
+      const emojis = ['❤️', '💖', '✨', '💕', '🌹', '🤍', '🎉', '🎂'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'burst-emoji';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
+        const dist = 90 + Math.random() * 190;
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist - 40}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 180}deg`);
+        document.body.appendChild(el);
+        if (window.twemoji) twemoji.parse(el, { folder: 'svg', ext: '.svg' });
+        setTimeout(() => el.remove(), 1400);
+      }
+    }
+
+    const stage1 = document.getElementById('stage1');
+    const stage2 = document.getElementById('stage2');
+    const stage3 = document.getElementById('stage3');
+    const envelope = document.getElementById('envelope');
+    const continueBtn = document.getElementById('continueBtn');
+    const galaxyHint = document.getElementById('galaxyHint');
+
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('open');
+      setTimeout(() => {
+        stage1.classList.add('hidden');
+        stage2.classList.remove('hidden');
+      }, 650);
+    });
+
+    continueBtn.addEventListener('click', (e) => {
+      const rect = continueBtn.getBoundingClientRect();
+      spawnEmojiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      setTimeout(() => {
+        stage2.classList.add('hidden');
+        stage3.classList.remove('hidden');
+        galaxyActive = true;
+        galaxyCanvas.classList.add('visible');
+        initGalaxyParticles();
+        buildPortraitTargets();
+      }, 500);
+    });
+
+    function togglePortrait() {
+      if (!galaxyActive) return;
+      isPortraitMode = !isPortraitMode;
+      galaxyHint.textContent = isPortraitMode
+        ? 'Yulduzlarga qaytarish uchun yana bosing ✨'
+        : 'Galaktika ustiga bir marta bosing ✨';
+    }
+
+    galaxyCanvas.addEventListener('click', togglePortrait);
+
+    let touchStartX = 0;
+    galaxyCanvas.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    galaxyCanvas.addEventListener('touchend', (e) => {
+      const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+      if (dx > 40) togglePortrait();
+    }, { passive: true });
+
+    // ─────────────────────────────────────────────
+    // 5. MAIN LOOP
+    // ─────────────────────────────────────────────
+    function resizeAll() {
+      resizeSky();
+      resizeSnow();
+      resizeGalaxy();
+    }
+
+    window.addEventListener('resize', resizeAll);
+    resizeAll();
+
+    let t = 0;
+    function animate() {
+      t += 1;
+      drawSky(t);
+      drawGalaxy();
+      drawSnow();
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
